@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --accent: #ffe500;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -22,5 +24,381 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Helpers */
+.container { @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8; }
+.section { @apply py-16 sm:py-20 lg:py-28; }
+
+/* Navbar underline + langue */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: "";
+  position: absolute; left: 0; bottom: -6px; height: 2px; width: 100%;
+  background: var(--accent);
+  transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+}
+.nav-link:hover::after { transform: scaleX(1); }
+.lang-switch { @apply flex items-center gap-3 text-xs uppercase tracking-wider; }
+.lang-active { position: relative; }
+.lang-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--accent); }
+
+/* Hero styles */
+.headline { @apply text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight; }
+.italic-hero { font-style: italic; }
+.outline-text { color: transparent; -webkit-text-stroke: 2px rgba(255,255,255,0.9); text-stroke: 2px rgba(255,255,255,0.9); }
+.hero-video { position: absolute; inset: 0; overflow: hidden; }
+.hero-video video, .hero-video .video-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.25), rgba(0,0,0,0.6)); }
+.btn-hero { @apply inline-flex items-center justify-center rounded-full px-6 py-3 font-semibold text-black; background: white; }
+
+/* Logos marquee */
+.marquee { position: relative; overflow: hidden; mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent); }
+.marquee-track { display: flex; gap: 32px; width: max-content; animation: marquee 30s linear infinite; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.logo-placeholder { @apply h-10 w-28 rounded bg-white/10 flex items-center justify-center text-xs uppercase tracking-wider; }
+
+/* Reveal animations */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.reveal [data-reveal] { opacity: 0; transform: translateY(24px); }
+.reveal.is-inview [data-reveal] { animation: fadeUp .7s ease forwards; animation-delay: var(--d,0s); }
+
+.reveal-clip [data-clip] { opacity: 0; clip-path: inset(0 100% 0 0); }
+@keyframes clipReveal { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+.reveal-clip.is-inview [data-clip] { animation: clipReveal .9s ease forwards; animation-delay: var(--d,0s); }
+
+/* Marker accent */
+.marker-accent { position: relative; display: inline-block; }
+.marker-accent::after { content: ""; position: absolute; left: -6px; right: -6px; bottom: 6px; height: 22px; background: var(--accent); filter: blur(1px) saturate(1.1); z-index: -1; transform: rotate(-1deg); }
+
+/* Video wrapper with subtle zoom/parallax */
+.video-wrapper { position: relative; overflow: hidden; border-radius: 1.5rem; }
+.video-wrapper::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(0,0,0,0) 60%, rgba(0,0,0,.25)); }
+.video-wrapper iframe, .video-wrapper video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); transition: transform .6s ease, filter .6s ease; filter: saturate(1.05) contrast(1.02); }
+.reveal.is-inview .video-wrapper iframe, .reveal.is-inview .video-wrapper video { transform: scale(1.06); filter: saturate(1.1) contrast(1.05); }
+
+/* LATEST CASES Slider Styles */
+.slider { position: relative; overflow: hidden; }
+.slider-track { 
+  display: grid; 
+  grid-auto-flow: column; 
+  grid-auto-columns: calc(100% - 48px);
+  gap: 20px;
+  padding: 0 24px;
+  transition: transform .5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@media (min-width: 768px) {
+  .slider-track { 
+    grid-auto-columns: calc(50% - 30px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .slider-track { 
+    grid-auto-columns: calc(33.333% - 27px);
+  }
+}
+
+/* Navigation arrows */
+.slider-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.slider-arrow:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.slider-arrow.left { left: 16px; }
+.slider-arrow.right { right: 16px; }
+
+.slider-arrow svg {
+  width: 20px;
+  height: 20px;
+  stroke: white;
+  stroke-width: 2;
+}
+
+/* Case Cards */
+.case-card {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  background: #0f0f0f;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  aspect-ratio: 9/16;
+  cursor: pointer;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.case-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Card Type 1: Full bleed image with gradient overlay */
+.case-bleed {
+  position: relative;
+  height: 100%;
+}
+
+.case-bleed .media {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.case-bleed .media img,
+.case-bleed .media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.case-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.4) 30%, rgba(0,0,0,0) 60%);
+}
+
+.caption {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  right: 24px;
+  z-index: 2;
+}
+
+.caption-title {
+  font-size: 2.5rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: white;
+  margin-bottom: 8px;
+}
+
+.caption-sub {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Card Type 2: Phone frame style */
+.phone-frame {
+  position: relative;
+  height: 100%;
+  background: #1a1a1a;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+.phone-screen {
+  position: relative;
+  flex: 1;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.phone-screen .media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.phone-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.3) 40%, rgba(0,0,0,0) 70%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+}
+
+.phone-title {
+  font-size: 2rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  color: white;
+  margin-bottom: 6px;
+}
+
+.phone-title span {
+  display: block;
+}
+
+.phone-sub {
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+/* Dots indicator */
+.dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 0.3s ease;
+}
+
+.dot.active {
+  background: white;
+}
+
+/* NEWS Section Styles */
+.news-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 768px) {
+  .news-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .news-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.news-card {
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  background: #0f0f0f;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.news-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.news-card-image {
+  position: relative;
+  aspect-ratio: 1.5;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.news-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.news-card:hover .news-card-image img {
+  transform: scale(1.05);
+}
+
+.news-card-content {
+  padding: 24px;
+}
+
+.news-card-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: white;
+  margin-bottom: 12px;
+}
+
+.news-card-description {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 16px;
+}
+
+.news-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: white;
+  transition: color 0.3s ease;
+}
+
+.news-card:hover .news-card-cta {
+  color: var(--accent);
+}
+
+.news-card-cta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s ease;
+}
+
+.news-card:hover .news-card-cta svg {
+  transform: translateX(4px);
+}
+
+/* News section button */
+.btn-news {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 32px;
+  border-radius: 50px;
+  background: white;
+  color: black;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-news:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
 }
